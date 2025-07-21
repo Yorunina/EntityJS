@@ -17,11 +17,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends BuilderBase<EntityType<T>> {
     public transient Consumer<ContextUtils.LerpToContext> lerpTo;
     public transient Consumer<ContextUtils.EntityPlayerContext> playerTouch;
-    public transient Function<ContextUtils.EntitySqrDistanceContext, Object> shouldRenderAtSqrDistance;
+    public transient Predicate<ContextUtils.EntitySqrDistanceContext> shouldRenderAtSqrDistance;
     public transient Consumer<Entity> tick;
     public transient Consumer<ContextUtils.MovementContext> move;
     public transient Boolean isAttackable;
@@ -36,11 +37,11 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
     public transient boolean isPickable;
 
     public transient boolean isPushable;
-    public transient Function<ContextUtils.EPassengerEntityContext, Object> canAddPassenger;
+    public transient Predicate<ContextUtils.EPassengerEntityContext> canAddPassenger;
     public transient Function<Entity, Object> setBlockJumpFactor;
     public transient Function<Entity, Object> blockSpeedFactor;
     public transient Object setSwimSound;
-    public transient Function<Entity, Object> isFlapping;
+    public transient Predicate<Entity> isFlapping;
     public transient Boolean repositionEntityAfterLoad;
     public transient Function<Entity, Object> nextStep;
     public transient Object setSwimSplashSound;
@@ -49,23 +50,23 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
     public transient Consumer<Entity> onStopRiding;
     public transient Consumer<Entity> onRemovePassenger;
     public transient Consumer<Entity> rideTick;
-    public transient Function<Entity, Object> canFreeze;
-    public transient Function<Entity, Object> isCurrentlyGlowing;
+    public transient Predicate<Entity> canFreeze;
+    public transient Predicate<Entity> isCurrentlyGlowing;
     public transient Function<Entity, Object> setMaxFallDistance;
     public transient Consumer<Entity> onClientRemoval;
     public transient Consumer<Entity> onAddedToWorld;
     public transient Consumer<Entity> lavaHurt;
     public transient Consumer<Entity> onFlap;
-    public transient Function<Entity, Object> dampensVibrations;
-    public transient Function<Entity, Object> showVehicleHealth;
+    public transient Predicate<Entity> dampensVibrations;
+    public transient Predicate<Entity> showVehicleHealth;
     public transient Consumer<ContextUtils.EThunderHitContext> thunderHit;
-    public transient Function<ContextUtils.EDamageContext, Object> isInvulnerableTo;
-    public transient Function<ContextUtils.ChangeDimensionsContext, Object> canChangeDimensions;
-    public transient Function<ContextUtils.EMayInteractContext, Object> mayInteract;
-    public transient Function<ContextUtils.ECanTrampleContext, Object> canTrample;
+    public transient Predicate<ContextUtils.EDamageContext> isInvulnerableTo;
+    public transient Predicate<ContextUtils.ChangeDimensionsContext> canChangeDimensions;
+    public transient Predicate<ContextUtils.EMayInteractContext> mayInteract;
+    public transient Predicate<ContextUtils.ECanTrampleContext> canTrample;
     public transient Consumer<Entity> onRemovedFromWorld;
-    public transient Function<Entity, Object> isFreezing;
-    public transient Function<ContextUtils.ECollidingEntityContext, Object> canCollideWith;
+    public transient Predicate<Entity> isFreezing;
+    public transient Predicate<ContextUtils.ECollidingEntityContext> canCollideWith;
     public transient Consumer<ContextUtils.EntityHurtContext> onHurt;
     public transient boolean summonable;
     public transient boolean save;
@@ -73,7 +74,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
     public transient ResourceLocation[] immuneTo;
     public transient boolean spawnFarFromPlayer;
     public transient Consumer<ContextUtils.PositionRiderContext> positionRider;
-    public transient Function<Entity, Object> canBeCollidedWith;
+    public transient Predicate<Entity> canBeCollidedWith;
 
     public BaseNonAnimatableEntityBuilder(ResourceLocation i) {
         super(i);
@@ -103,7 +104,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
                 });
                 ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> canBeCollidedWith(Function<Entity, Object> canBeCollidedWith) {
+    public BaseNonAnimatableEntityBuilder<T> canBeCollidedWith(Predicate<Entity> canBeCollidedWith) {
         this.canBeCollidedWith = canBeCollidedWith;
         return this;
     }
@@ -133,7 +134,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> canCollideWith(Function<ContextUtils.ECollidingEntityContext, Object> canCollideWith) {
+    public BaseNonAnimatableEntityBuilder<T> canCollideWith(Predicate<ContextUtils.ECollidingEntityContext> canCollideWith) {
         this.canCollideWith = canCollideWith;
         return this;
     }
@@ -149,7 +150,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> isFreezing(Function<Entity, Object> isFreezing) {
+    public BaseNonAnimatableEntityBuilder<T> isFreezing(Predicate<Entity> isFreezing) {
         this.isFreezing = isFreezing;
         return this;
     }
@@ -308,7 +309,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> canAddPassenger(Function<ContextUtils.EPassengerEntityContext, Object> predicate) {
+    public BaseNonAnimatableEntityBuilder<T> canAddPassenger(Predicate<ContextUtils.EPassengerEntityContext> predicate) {
         canAddPassenger = predicate;
         return this;
     }
@@ -392,7 +393,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> isFlapping(Function<Entity, Object> b) {
+    public BaseNonAnimatableEntityBuilder<T> isFlapping(Predicate<Entity> b) {
         this.isFlapping = b;
         return this;
     }
@@ -554,7 +555,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> canFreeze(Function<Entity, Object> predicate) {
+    public BaseNonAnimatableEntityBuilder<T> canFreeze(Predicate<Entity> predicate) {
         canFreeze = predicate;
         return this;
     }
@@ -575,7 +576,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> isCurrentlyGlowing(Function<Entity, Object> predicate) {
+    public BaseNonAnimatableEntityBuilder<T> isCurrentlyGlowing(Predicate<Entity> predicate) {
         isCurrentlyGlowing = predicate;
         return this;
     }
@@ -671,7 +672,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> dampensVibrations(Function<Entity, Object> predicate) {
+    public BaseNonAnimatableEntityBuilder<T> dampensVibrations(Predicate<Entity> predicate) {
         this.dampensVibrations = predicate;
         return this;
     }
@@ -692,7 +693,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> showVehicleHealth(Function<Entity, Object> predicate) {
+    public BaseNonAnimatableEntityBuilder<T> showVehicleHealth(Predicate<Entity> predicate) {
         this.showVehicleHealth = predicate;
         return this;
     }
@@ -731,7 +732,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> isInvulnerableTo(Function<ContextUtils.EDamageContext, Object> predicate) {
+    public BaseNonAnimatableEntityBuilder<T> isInvulnerableTo(Predicate<ContextUtils.EDamageContext> predicate) {
         isInvulnerableTo = predicate;
         return this;
     }
@@ -751,7 +752,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> canChangeDimensions(Function<ContextUtils.ChangeDimensionsContext, Object> supplier) {
+    public BaseNonAnimatableEntityBuilder<T> canChangeDimensions(Predicate<ContextUtils.ChangeDimensionsContext> supplier) {
         canChangeDimensions = supplier;
         return this;
     }
@@ -771,7 +772,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> mayInteract(Function<ContextUtils.EMayInteractContext, Object> predicate) {
+    public BaseNonAnimatableEntityBuilder<T> mayInteract(Predicate<ContextUtils.EMayInteractContext> predicate) {
         mayInteract = predicate;
         return this;
     }
@@ -791,7 +792,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> canTrample(Function<ContextUtils.ECanTrampleContext, Object> predicate) {
+    public BaseNonAnimatableEntityBuilder<T> canTrample(Predicate<ContextUtils.ECanTrampleContext> predicate) {
         canTrample = predicate;
         return this;
     }
@@ -1032,7 +1033,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             });
             ```
             """)
-    public BaseNonAnimatableEntityBuilder<T> shouldRenderAtSqrDistance(Function<ContextUtils.EntitySqrDistanceContext, Object> func) {
+    public BaseNonAnimatableEntityBuilder<T> shouldRenderAtSqrDistance(Predicate<ContextUtils.EntitySqrDistanceContext> func) {
         shouldRenderAtSqrDistance = func;
         return this;
     }

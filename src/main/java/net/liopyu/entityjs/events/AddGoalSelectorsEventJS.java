@@ -38,7 +38,7 @@ public class AddGoalSelectorsEventJS<T extends Mob> extends GoalEventJS<T> {
 
     @Info(value = """
             Remove a goal from the entity via class reference.
-                        
+            
             Example of usage:
             =====================================
             let $PanicGoal = Java.loadClass("net.minecraft.world.entity.ai.goal.PanicGoal")
@@ -53,7 +53,7 @@ public class AddGoalSelectorsEventJS<T extends Mob> extends GoalEventJS<T> {
 
     @Info(value = """
             Remove all goals fitting the specified predicate. Returns a boolean
-                        
+            
             Example of usage:
             =====================================
             let $PanicGoal = Java.loadClass("net.minecraft.world.entity.ai.goal.PanicGoal")
@@ -65,10 +65,10 @@ public class AddGoalSelectorsEventJS<T extends Mob> extends GoalEventJS<T> {
             """, params = {
             @Param(name = "goalFunction", value = "A function to remove goals with entity & available goals as arguments")
     })
-    public void removeGoals(Function<ContextUtils.GoalContext, Boolean> goalFunction) {
+    public void removeGoals(Predicate<ContextUtils.GoalContext> goalFunction) {
         selector.removeAllGoals(g -> {
             ContextUtils.GoalContext context = new ContextUtils.GoalContext(getEntity(), g);
-            Object remove = EntityJSHelperClass.convertObjectToDesired(goalFunction.apply(context), "boolean");
+            Object remove = EntityJSHelperClass.convertObjectToDesired(goalFunction.test(context), "boolean");
             if (remove != null) {
                 return (boolean) remove;
             } else {
@@ -80,7 +80,7 @@ public class AddGoalSelectorsEventJS<T extends Mob> extends GoalEventJS<T> {
 
     @Info(value = """
             Remove all goals.
-                        
+            
             Example of usage:
             =====================================
             builder.removeAllGoals()
@@ -94,15 +94,15 @@ public class AddGoalSelectorsEventJS<T extends Mob> extends GoalEventJS<T> {
 
     @Info(value = """
             Enables the addition of arbitrary goals to an entity
-                        
+            
             It is the responsibility of the user to ensure the goal is
             compatible with the entity
-                        
+            
             Example of usage:
             =====================================
             builder.arbitraryGoal(3, entity -> new $PathFindToRaidGoal(entity))
             =====================================
-                        
+            
             Note in the example the entity must be an instance of Raider
             """, params = {
             @Param(name = "priority", value = "The priority of the goal"),
