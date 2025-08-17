@@ -16,16 +16,32 @@ public class EntityModificationEventJS implements KubeEvent {
     public static final Map<EntityType<?>, EntityModificationEventJS> eventMap = new HashMap<>();
     private final Object builder;
     private final Entity entity;
+    private final Class<? extends Entity> entityClass;
 
     public EntityModificationEventJS(EntityType<?> entityType, Entity entity) {
         this.entity = entity;
         this.builder = determineModificationType(entityType, entity);
+        entityClass = null;
     }
 
+    public EntityModificationEventJS(EntityType<?> entityType, Class<? extends Entity> entityClass) {
+        this.entity = null;
+        this.entityClass = entityClass;
+        this.builder = determineModificationType(entityClass, entityType);
+    }
 
     public static EntityModificationEventJS getOrCreate(EntityType<?> entityType, Entity entity) {
         if (!eventMap.containsKey(entityType)) {
             var event = new EntityModificationEventJS(entityType, entity);
+            eventMap.put(entityType, event);
+            return event;
+        }
+        return eventMap.get(entityType);
+    }
+
+    public static EntityModificationEventJS getOrCreate(Class<? extends Entity> entityClass, EntityType<?> entityType) {
+        if (!eventMap.containsKey(entityType)) {
+            var event = new EntityModificationEventJS(entityType, entityClass);
             eventMap.put(entityType, event);
             return event;
         }
@@ -68,13 +84,6 @@ public class EntityModificationEventJS implements KubeEvent {
         boolean entityTypeMatch = entityType == entity.getType();
         if (!entityTypeMatch) return;
         Object builder = getOrCreate(entityType, entity).getBuilder();
-        /*if (builder instanceof ModifyTamableAnimalBuilder) {
-            ((Consumer<ModifyTamableAnimalBuilder>) modifyBuilder).accept((ModifyTamableAnimalBuilder) builder);
-        } else if (builder instanceof ModifyAnimalBuilder) {
-            ((Consumer<ModifyAnimalBuilder>) modifyBuilder).accept((ModifyAnimalBuilder) builder);
-        } else if (builder instanceof ModifyAgeableMobBuilder) {
-            ((Consumer<ModifyAgeableMobBuilder>) modifyBuilder).accept((ModifyAgeableMobBuilder) builder);
-        } else */
         if (builder instanceof ModifyProjectileBuilder) {
             ((Consumer<ModifyProjectileBuilder>) modifyBuilder).accept((ModifyProjectileBuilder) builder);
         } else if (builder instanceof ModifyPathfinderMobBuilder) {
@@ -91,13 +100,6 @@ public class EntityModificationEventJS implements KubeEvent {
     }
 
     public ModifyEntityBuilder determineModificationType(EntityType<?> type, Entity entity) {
-        /*if (entity instanceof TamableAnimal) {
-            return new ModifyTamableAnimalBuilder(type);
-        } else if (entity instanceof Animal) {
-            return new ModifyAnimalBuilder(type);
-        } else if (entity instanceof AgeableMob) {
-            return new ModifyAgeableMobBuilder(type);
-        } else */
         if (entity instanceof PathfinderMob) {
             return new ModifyPathfinderMobBuilder(type);
         } else if (entity instanceof Mob) {
@@ -105,6 +107,20 @@ public class EntityModificationEventJS implements KubeEvent {
         } else if (entity instanceof LivingEntity) {
             return new ModifyLivingEntityBuilder(type);
         } else if (entity instanceof Projectile) {
+            return new ModifyProjectileBuilder(type);
+        } else {
+            return new ModifyEntityBuilder(type);
+        }
+    }
+
+    public ModifyEntityBuilder determineModificationType(Class<? extends Entity> cls, EntityType<?> type) {
+        if (PathfinderMob.class.isAssignableFrom(cls)) {
+            return new ModifyPathfinderMobBuilder(type);
+        } else if (Mob.class.isAssignableFrom(cls)) {
+            return new ModifyMobBuilder(type);
+        } else if (LivingEntity.class.isAssignableFrom(cls)) {
+            return new ModifyLivingEntityBuilder(type);
+        } else if (Projectile.class.isAssignableFrom(cls)) {
             return new ModifyProjectileBuilder(type);
         } else {
             return new ModifyEntityBuilder(type);

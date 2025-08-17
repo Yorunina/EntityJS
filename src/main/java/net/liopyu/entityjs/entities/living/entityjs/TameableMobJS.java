@@ -1591,7 +1591,7 @@ public class TameableMobJS extends TamableAnimal implements IAnimatableJS, Ownab
     public boolean showVehicleHealth() {
         if (builder.showVehicleHealth != null) {
             try {
-                Object obj = builder.showVehicleHealth.apply(this);
+                Object obj = builder.showVehicleHealth.test(this);
                 if (obj instanceof Boolean) {
                     return (boolean) obj;
                 } else {
@@ -1609,7 +1609,7 @@ public class TameableMobJS extends TamableAnimal implements IAnimatableJS, Ownab
         if (builder.canChangeDimensions != null) {
             ContextUtils.ChangeDimensionsContext context = new ContextUtils.ChangeDimensionsContext(this, to, from);
             try {
-                Object obj = builder.canChangeDimensions.apply(context);
+                Object obj = builder.canChangeDimensions.test(context);
                 if (obj instanceof Boolean) {
                     return (boolean) obj;
                 } else {
@@ -1627,7 +1627,7 @@ public class TameableMobJS extends TamableAnimal implements IAnimatableJS, Ownab
         if (builder.mayInteract != null) {
             final ContextUtils.MayInteractContext context = new ContextUtils.MayInteractContext(p_146843_, p_146844_, this);
             try {
-                Object obj = builder.mayInteract.apply(context);
+                Object obj = builder.mayInteract.test(context);
                 if (obj instanceof Boolean) {
                     return (boolean) obj;
                 } else {
@@ -1645,7 +1645,7 @@ public class TameableMobJS extends TamableAnimal implements IAnimatableJS, Ownab
         if (builder.canTrample != null) {
             final ContextUtils.CanTrampleContext context = new ContextUtils.CanTrampleContext(state, pos, fallDistance, this);
             try {
-                Object obj = builder.canTrample.apply(context);
+                Object obj = builder.canTrample.test(context);
                 if (obj instanceof Boolean) {
                     return (boolean) obj;
                 } else {
@@ -1918,7 +1918,7 @@ public class TameableMobJS extends TamableAnimal implements IAnimatableJS, Ownab
     public boolean isInvulnerableTo(DamageSource p_20122_) {
         if (builder.isInvulnerableTo != null) {
             final ContextUtils.DamageContext context = new ContextUtils.DamageContext(this, p_20122_);
-            Object obj = builder.isInvulnerableTo.apply(context);
+            Object obj = builder.isInvulnerableTo.test(context);
             if (obj instanceof Boolean) {
                 return (boolean) obj;
             }
@@ -1952,7 +1952,7 @@ public class TameableMobJS extends TamableAnimal implements IAnimatableJS, Ownab
         if (builder.canBeCollidedWith == null) {
             return super.canBeCollidedWith();
         }
-        Object obj = builder.canBeCollidedWith.apply(this);
+        Object obj = builder.canBeCollidedWith.test(this);
         if (obj instanceof Boolean) {
             return (boolean) obj;
         }

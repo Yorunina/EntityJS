@@ -1,5 +1,6 @@
 package net.liopyu.entityjs.mixin;
 
+import com.mojang.logging.LogUtils;
 import dev.latvian.mods.kubejs.DevProperties;
 import dev.latvian.mods.kubejs.registry.BuilderBase;
 import dev.latvian.mods.kubejs.registry.RegistryKubeEvent;
@@ -11,7 +12,9 @@ import dev.latvian.mods.kubejs.util.Cast;
 import dev.latvian.mods.kubejs.util.KubeResourceLocation;
 import net.liopyu.entityjs.builders.misc.CustomEntityBuilder;
 import net.liopyu.entityjs.builders.modification.ModifyEntityBuilder;
+import net.liopyu.entityjs.events.EntityModificationEventJS;
 import net.liopyu.entityjs.util.EntityJSHelperClass;
+import net.liopyu.entityjs.util.EntityJSUtils;
 import net.liopyu.entityjs.util.implementation.IRegistryJS;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -64,11 +67,12 @@ public class RegistryEventJSMixin<T> implements IRegistryJS {
             
             Example usage:
             ```javascript
-            event.createCustom("wyrm", Zombie);
+            event.createCustom("wyrm", Zombie, builder => {
+            });
             ```
             """
     )
-    public CustomEntityBuilder entityJs$createCustom(KubeResourceLocation id, Class<? extends Entity> entityClass) {
+    public CustomEntityBuilder entityJs$createCustom(KubeResourceLocation id, Class<? extends Entity> entityClass, Consumer<ModifyEntityBuilder> consumer) {
         if (!Entity.class.isAssignableFrom(entityClass)) {
             EntityJSHelperClass.logErrorMessageOnce("Tried to create entity from a class that does not extend Entity. Id: " + id);
             return null;
@@ -86,6 +90,9 @@ public class RegistryEventJSMixin<T> implements IRegistryJS {
         b.registryKey = registryKey;
         this.addBuilder((BuilderBase<? extends T>) b);
         created.add((BuilderBase<? extends T>) b);
+        LogUtils.getLogger().info("Entityjs: entity type of " + b.get().toString());
+        var modifyBuilder = EntityModificationEventJS.getOrCreate(entityClass, b.get()).getBuilder();
+        consumer.accept((ModifyEntityBuilder) modifyBuilder);
         return b;
     }
 }
