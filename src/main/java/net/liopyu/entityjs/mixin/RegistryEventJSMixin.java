@@ -15,6 +15,7 @@ import net.liopyu.entityjs.builders.modification.ModifyEntityBuilder;
 import net.liopyu.entityjs.events.EntityModificationEventJS;
 import net.liopyu.entityjs.util.EntityJSHelperClass;
 import net.liopyu.entityjs.util.EntityJSUtils;
+import net.liopyu.entityjs.util.EntityJsDeferred;
 import net.liopyu.entityjs.util.implementation.IRegistryJS;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -72,7 +73,22 @@ public class RegistryEventJSMixin<T> implements IRegistryJS {
             ```
             """
     )
-    public CustomEntityBuilder entityJs$createCustom(KubeResourceLocation id, Class<? extends Entity> entityClass, Consumer<ModifyEntityBuilder> consumer) {
+    public CustomEntityBuilder entityJs$createCustom(dev.latvian.mods.kubejs.util.KubeResourceLocation id, Class<? extends Entity> entityClass, Consumer<ModifyEntityBuilder> consumer) {
+        if (!Entity.class.isAssignableFrom(entityClass)) return null;
+        var rl = id.wrapped();
+        CustomEntityBuilder b = null;
+        if (LivingEntity.class.isAssignableFrom(entityClass)) {
+            b = new CustomEntityBuilder(rl, (Class<? extends LivingEntity>) entityClass);
+        }
+        if (b == null) return null;
+        b.sourceLine = SourceLine.UNKNOWN;
+        b.registryKey = (ResourceKey) registryKey;
+        this.addBuilder((BuilderBase<? extends T>) b);
+        created.add((BuilderBase<? extends T>) b);
+        EntityJsDeferred.enqueue(rl, entityClass, consumer);
+        return b;
+    }
+   /* public CustomEntityBuilder entityJs$createCustom(KubeResourceLocation id, Class<? extends Entity> entityClass, Consumer<ModifyEntityBuilder> consumer) {
         if (!Entity.class.isAssignableFrom(entityClass)) {
             EntityJSHelperClass.logErrorMessageOnce("Tried to create entity from a class that does not extend Entity. Id: " + id);
             return null;
@@ -94,5 +110,5 @@ public class RegistryEventJSMixin<T> implements IRegistryJS {
         var modifyBuilder = EntityModificationEventJS.getOrCreate(entityClass, b.get()).getBuilder();
         consumer.accept((ModifyEntityBuilder) modifyBuilder);
         return b;
-    }
+    }*/
 }
