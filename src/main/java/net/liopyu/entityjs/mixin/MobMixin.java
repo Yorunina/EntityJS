@@ -1,31 +1,36 @@
 package net.liopyu.entityjs.mixin;
 
+import net.liopyu.entityjs.builders.modification.ModifyEntityBuilder;
 import net.liopyu.entityjs.builders.modification.ModifyMobBuilder;
 import net.liopyu.entityjs.util.ContextUtils;
 import net.liopyu.entityjs.util.EntityJSHelperClass;
 import net.liopyu.entityjs.util.EventHandlers;
+import net.liopyu.entityjs.util.implementation.MobAccessor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import static net.liopyu.entityjs.events.EntityModificationEventJS.createCustomMap;
 import static net.liopyu.entityjs.events.EntityModificationEventJS.getOrCreate;
 
 @Mixin(value = Mob.class, remap = true)
-public class MobMixin /*implements IModifyEntityJS*/ {
+public class MobMixin implements MobAccessor {
     @Unique
     private Object entityJs$builder;
 
@@ -34,6 +39,21 @@ public class MobMixin /*implements IModifyEntityJS*/ {
          return entityJs$builder instanceof ModifyMobBuilder ? (ModifyMobBuilder) entityJs$builder : null;
      }
  */
+    @Shadow
+    protected MoveControl moveControl;
+    @Shadow
+    protected PathNavigation navigation;
+
+    @Override
+    public void entityJs$setNavigation(PathNavigation nav) {
+        this.navigation = nav;
+    }
+
+    @Override
+    public void entityJs$setMoveControl(MoveControl control) {
+        this.moveControl = control;
+    }
+
     @Unique
     private Object entityJs$entityObject = this;
 
@@ -50,11 +70,8 @@ public class MobMixin /*implements IModifyEntityJS*/ {
     @Inject(method = "<init>", at = @At("RETURN"), remap = true)
     private void entityjs$onMobInit(EntityType<?> pEntityType, Level pLevel, CallbackInfo ci) {
         var entityType = entityJs$getLivingEntity().getType();
-        if (EventHandlers.modifyEntity.hasListeners()) {
-            var eventJS = getOrCreate(entityType, entityJs$getLivingEntity());
-            EventHandlers.modifyEntity.post(eventJS);
-            entityJs$builder = eventJS.getBuilder();
-        }
+        var eventJS = getOrCreate(entityType, entityJs$getLivingEntity());
+        entityJs$builder = eventJS.getBuilder();
     }
 
     @Inject(method = "canTakeItem", at = @At(value = "HEAD", ordinal = 0), remap = true, cancellable = true)

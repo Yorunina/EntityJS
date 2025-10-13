@@ -236,7 +236,7 @@ public class ProjectileAnimatableJS extends ThrowableItemProjectile implements I
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        if (builder != null && builder.shouldRenderAtSqrDistance != null) {
+        if (builder.shouldRenderAtSqrDistance != null) {
             final ContextUtils.EntitySqrDistanceContext context = new ContextUtils.EntitySqrDistanceContext(distance, this);
             Object obj = builder.shouldRenderAtSqrDistance.test(context);
             if (obj instanceof Boolean b) return b;
@@ -432,7 +432,7 @@ public class ProjectileAnimatableJS extends ThrowableItemProjectile implements I
     @Override
     public boolean isFreezing() {
         if (builder.isFreezing != null) {
-            Object obj = builder.isFreezing.apply(this);
+            Object obj = builder.isFreezing.test(this);
             if (obj instanceof Boolean) {
                 return (boolean) obj;
             }
@@ -552,7 +552,7 @@ public class ProjectileAnimatableJS extends ThrowableItemProjectile implements I
         if (builder.canBeCollidedWith == null) {
             return super.canBeCollidedWith();
         }
-        Object obj = builder.canBeCollidedWith.apply(this);
+        Object obj = builder.canBeCollidedWith.test(this);
         if (obj instanceof Boolean) {
             return (boolean) obj;
         }

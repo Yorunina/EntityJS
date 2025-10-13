@@ -6,6 +6,7 @@ import dev.latvian.mods.kubejs.typings.Info;
 import dev.latvian.mods.kubejs.typings.Param;
 import dev.latvian.mods.rhino.util.HideFromJS;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.liopyu.entityjs.builders.living.BaseLivingEntityBuilder;
 import net.liopyu.entityjs.builders.living.entityjs.AnimalEntityJSBuilder;
 import net.liopyu.entityjs.client.nonliving.model.NLGeoLayerJSBuilder;
 import net.liopyu.entityjs.entities.living.entityjs.AnimalEntityJS;
@@ -85,7 +86,7 @@ public abstract class BaseEntityBuilder<T extends Entity & IAnimatableJSNL> exte
     public transient Predicate<ContextUtils.EMayInteractContext> mayInteract;
     public transient Predicate<ContextUtils.ECanTrampleContext> canTrample;
     public transient Consumer<Entity> onRemovedFromWorld;
-    public transient Function<Entity, Object> isFreezing;
+    public transient Predicate<Entity> isFreezing;
     public transient Predicate<ContextUtils.ECollidingEntityContext> canCollideWith;
     public transient Consumer<ContextUtils.EntityHurtContext> onHurt;
     public transient boolean summonable;
@@ -102,7 +103,7 @@ public abstract class BaseEntityBuilder<T extends Entity & IAnimatableJSNL> exte
     public final List<NLGeoLayerJSBuilder<T>> layerList = new ArrayList<>();
     public transient Consumer<NLGeoLayerJSBuilder<T>> newGeoLayer;
     public transient boolean facesTrajectory = false;
-    public transient Function<Entity, Object> canBeCollidedWith;
+    public transient Predicate<Entity> canBeCollidedWith;
 
     public BaseEntityBuilder(ResourceLocation i) {
         super(i);
@@ -128,6 +129,21 @@ public abstract class BaseEntityBuilder<T extends Entity & IAnimatableJSNL> exte
         scaleWidth = 1F;
     }
 
+    public transient Function<T, net.minecraft.client.renderer.RenderType> renderTypeFunction;
+
+    @Info(value = """
+            Sets the render type for the entity via a function.
+            
+            Example usage:
+            ```javascript
+            entityBuilder.renderType(entity => RenderType.entityCutoutNoCull("kubejs:path/to/texture", outlineEntityBoolean));
+            ```
+            """)
+    public BaseEntityBuilder<T> renderType(Function<T, net.minecraft.client.renderer.RenderType> type) {
+        renderTypeFunction = type;
+        return this;
+    }
+
     @Info(value = """
             Determines if the entity's hitbox collides with other entities the same as a solic block.
             
@@ -138,7 +154,7 @@ public abstract class BaseEntityBuilder<T extends Entity & IAnimatableJSNL> exte
                 });
                 ```
             """)
-    public BaseEntityBuilder<T> canBeCollidedWith(Function<Entity, Object> canBeCollidedWith) {
+    public BaseEntityBuilder<T> canBeCollidedWith(Predicate<Entity> canBeCollidedWith) {
         this.canBeCollidedWith = canBeCollidedWith;
         return this;
     }
@@ -238,7 +254,7 @@ public abstract class BaseEntityBuilder<T extends Entity & IAnimatableJSNL> exte
             });
             ```
             """)
-    public BaseEntityBuilder<T> isFreezing(Function<Entity, Object> isFreezing) {
+    public BaseEntityBuilder<T> isFreezing(Predicate<Entity> isFreezing) {
         this.isFreezing = isFreezing;
         return this;
     }
@@ -393,7 +409,7 @@ public abstract class BaseEntityBuilder<T extends Entity & IAnimatableJSNL> exte
             ```javascript
             entityBuilder.canAddPassenger(context => {
                 // Custom logic to determine if a passenger can be added to the entity
-                return true;
+                return true; 
             });
             ```
             """)

@@ -172,10 +172,10 @@ public abstract class MobBuilder<T extends Mob & IAnimatableJS> extends BaseLivi
 
     /*@Info(value = """
             Function which sets the offset for riding on the mob entity.
-                        
+
             @param myRidingOffset The offset value for riding on the mob.
             Defaults to 0.0.
-                        
+
             Example usage:
             ```javascript
             mobBuilder.myRidingOffset(entity => {

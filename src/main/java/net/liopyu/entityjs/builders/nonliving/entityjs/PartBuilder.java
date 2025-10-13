@@ -279,7 +279,7 @@ public class PartBuilder<T extends LivingEntity> {
             The provided Function accepts a parameter of type T (the entity),
             allowing changing the model based on information about the entity.
             The default behavior returns <namespace>:geo/entity/<path>.geo.json.
-                        
+
             Example usage:
             ```javascript
             entityBuilder.modelResource(entity => {
@@ -310,7 +310,7 @@ public class PartBuilder<T extends LivingEntity> {
             The provided Function accepts a parameter of type T (the entity),
             allowing changing the texture based on information about the entity.
             The default behavior returns <namespace>:textures/entity/<path>.png.
-                        
+
             Example usage:
             ```javascript
             entityBuilder.textureResource(entity => {
@@ -341,7 +341,7 @@ public class PartBuilder<T extends LivingEntity> {
             The provided Function accepts a parameter of type T (the entity),
             allowing changing the animations based on information about the entity.
             The default behavior returns <namespace>:animations/<path>.animation.json.
-                        
+
             Example usage:
             ```javascript
             entityBuilder.animationResource(entity => {

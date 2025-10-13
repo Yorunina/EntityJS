@@ -333,7 +333,6 @@ public class BoatEntityJS extends Boat implements IAnimatableJSNL {
     }
 
 
-
     /*@Override
     public void tick() {
         super.tick();
@@ -495,7 +494,7 @@ public class BoatEntityJS extends Boat implements IAnimatableJSNL {
     @Override
     public boolean isFreezing() {
         if (builder.isFreezing != null) {
-            Object obj = builder.isFreezing.apply(this);
+            Object obj = builder.isFreezing.test(this);
             if (obj instanceof Boolean) {
                 return (boolean) obj;
             }
@@ -626,7 +625,7 @@ public class BoatEntityJS extends Boat implements IAnimatableJSNL {
         if (builder.canBeCollidedWith == null) {
             return super.canBeCollidedWith();
         }
-        Object obj = builder.canBeCollidedWith.apply(this);
+        Object obj = builder.canBeCollidedWith.test(this);
         if (obj instanceof Boolean) {
             return (boolean) obj;
         }

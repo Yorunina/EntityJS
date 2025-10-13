@@ -343,7 +343,7 @@ public class ModifyLivingEntityBuilder extends ModifyEntityBuilder {
             The provided Function accepts a {@link ContextUtils.EntityPoseDimensionsContext} parameter,
             representing the context of the entity's pose and dimensions when standing.
             It returns a Float representing the standing eye height.
-                        
+
             Example usage:
             ```javascript
             modifyBuilder.setStandingEyeHeight(context => {

@@ -1790,6 +1790,18 @@ public class AnimalEntityJS extends Animal implements IAnimatableJS {
         }
     }
 
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        if (builder.shouldRenderAtSqrDistance != null) {
+            final ContextUtils.EntitySqrDistanceContext context = new ContextUtils.EntitySqrDistanceContext(distance, this);
+            Object obj = builder.shouldRenderAtSqrDistance.test(context);
+            if (obj instanceof Boolean b) return b;
+            EntityJSHelperClass.logErrorMessageOnce("[EntityJS]: Invalid shouldRenderAtSqrDistance for builder: " + obj + ". Must be a boolean. Defaulting to super method: " + super.shouldRenderAtSqrDistance(distance));
+        }
+        return super.shouldRenderAtSqrDistance(distance);
+    }
+
     @Override
     public boolean canBeCollidedWith() {
         if (builder.canBeCollidedWith == null) {
@@ -1803,5 +1815,18 @@ public class AnimalEntityJS extends Animal implements IAnimatableJS {
         return super.canBeCollidedWith();
     }
 
+    @Override
+    protected boolean canRide(Entity pVehicle) {
+        if (builder.canRide == null) {
+            return super.canRide(pVehicle);
+        }
+        var context = new ContextUtils.PassengerVehicleContext(pVehicle, this);
+        Object obj = builder.canRide.test(context);
+        if (obj instanceof Boolean) {
+            return (boolean) obj;
+        }
+        EntityJSHelperClass.logErrorMessageOnce("[EntityJS]: Invalid return value for canRide from entity: " + entityName() + ". Value: " + obj + ". Must be a boolean. Defaulting to super method.");
+        return super.canRide(pVehicle);
+    }
 }
 

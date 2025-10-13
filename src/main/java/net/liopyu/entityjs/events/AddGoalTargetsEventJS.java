@@ -5,10 +5,12 @@ import dev.latvian.mods.kubejs.typings.Info;
 import dev.latvian.mods.kubejs.typings.Param;
 import net.liopyu.entityjs.util.ContextUtils;
 import net.liopyu.entityjs.util.EntityJSHelperClass;
+import net.liopyu.entityjs.util.ai.NearestAttackableTargetGoalJS;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.target.*;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -50,10 +52,10 @@ public class AddGoalTargetsEventJS<T extends Mob> extends GoalEventJS<T> {
             """, params = {
             @Param(name = "goalFunction", value = "A function to remove goals with entity & available goals as arguments")
     })
-    public void removeGoals(Predicate<ContextUtils.GoalContext> goalFunction) {
+    public void removeGoals(Function<ContextUtils.GoalContext, Boolean> goalFunction) {
         selector.removeAllGoals(g -> {
             ContextUtils.GoalContext context = new ContextUtils.GoalContext(getEntity(), g);
-            Object remove = EntityJSHelperClass.convertObjectToDesired(goalFunction.test(context), "boolean");
+            Object remove = EntityJSHelperClass.convertObjectToDesired(goalFunction.apply(context), "boolean");
             if (remove != null) {
                 return (boolean) remove;
             } else {
@@ -95,6 +97,19 @@ public class AddGoalTargetsEventJS<T extends Mob> extends GoalEventJS<T> {
     })
     public void arbitraryTargetGoal(int priority, Function<T, Goal> goalSuppler) {
         selector.addGoal(priority, goalSuppler.apply(mob));
+    }
+
+    @Info(value = "Adds a `NearestAttackableTargetGoalJS` to the entity", params = {
+            @Param(name = "priority", value = "The priority of the goal"),
+            @Param(name = "targetClass", value = "The entity class that should be targeted"),
+            @Param(name = "randomInterval", value = "The interval at which the goal amy be 'refreshed'"),
+            @Param(name = "mustSee", value = "If the mob must have line of sight at all times"),
+            @Param(name = "mustReach", value = "If the mob must be able to reach the target to attack"),
+            @Param(name = "targetConditions", value = "The conditions under which the targeted entity will be targeted, may be null"),
+            @Param(name = "radius", value = "The AABB radius to check for a potential target")
+    })
+    public <E extends LivingEntity> void nearestAttackableTarget(int priority, Class<E> targetClass, int randomInterval, boolean mustSee, boolean mustReach, @Nullable Predicate<LivingEntity> targetConditions, AABB radius) {
+        selector.addGoal(priority, new NearestAttackableTargetGoalJS<>(mob, targetClass, randomInterval, mustSee, mustReach, targetConditions, radius));
     }
 
     @Info(value = "Adds a `NearestAttackableTargetGoal` to the entity", params = {

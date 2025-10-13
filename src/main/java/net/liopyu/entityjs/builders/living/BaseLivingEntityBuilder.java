@@ -10,6 +10,8 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.liopyu.entityjs.builders.living.entityjs.AnimalEntityJSBuilder;
 import net.liopyu.entityjs.builders.nonliving.entityjs.PartBuilder;
 import net.liopyu.entityjs.client.living.model.GeoLayerJSBuilder;
+import net.liopyu.entityjs.client.living.model.ItemArmorJSBuilder;
+import net.liopyu.entityjs.client.living.model.ItemModelJSBuilder;
 import net.liopyu.entityjs.entities.living.entityjs.AnimalEntityJS;
 import net.liopyu.entityjs.entities.living.entityjs.IAnimatableJS;
 import net.liopyu.entityjs.events.BiomeSpawnsEventJS;
@@ -186,6 +188,13 @@ public abstract class BaseLivingEntityBuilder<T extends LivingEntity & IAnimatab
     public transient Consumer<ContextUtils.PositionRiderContext> positionRider;
     public final List<GeoLayerJSBuilder<T>> glowingLayerList = new ArrayList<>();
     public transient Predicate<LivingEntity> canBeCollidedWith;
+    public transient Consumer<ContextUtils.FinalRenderContext<T>> renderFinal;
+    public transient Consumer<? super ContextUtils.ApplyRotationsContext<T>> applyRotations;
+    public transient Predicate<ContextUtils.PassengerVehicleContext> canRide;
+    public transient Predicate<ContextUtils.EntitySqrDistanceContext> shouldRenderAtSqrDistance;
+    public transient Function<LivingEntity, String> addRenderItemLayer;
+    public transient ItemModelJSBuilder<T> itemModelJSBuilder;
+    public transient Consumer<ItemArmorJSBuilder<T>> itemArmorJSBuilder;
 
     //STUFF
     public BaseLivingEntityBuilder(ResourceLocation i) {
@@ -218,6 +227,137 @@ public abstract class BaseLivingEntityBuilder<T extends LivingEntity & IAnimatab
         mountJumpingEnabled = true;
         scaleHeight = 1F;
         scaleWidth = 1F;
+    }
+
+    public BaseLivingEntityBuilder<T> addArmorItemLayer(Consumer<ItemArmorJSBuilder<T>> itemArmorJSBuilder) {
+
+        this.itemArmorJSBuilder = itemArmorJSBuilder;
+        return this;
+    }
+
+    @Info(value = """
+            Adds a custom item render layer to the entity model using GeckoLib's bone system.
+            
+            The first argument is a function that returns the bone name to attach the item to, based on the entity.
+            The second argument allows configuration of the item render using an ItemModelJSBuilder.
+            
+            Example usage:
+            ```javascript
+            builder.addRenderItemLayer(entity => "right_hand", item => {
+                item.renderItem(context => {
+                    let {
+                        poseStack,
+                        bone,
+                        item,
+                        entity,
+                        bufferSource,
+                        partialTick,
+                        packedLight,
+                        packedOverlay
+                    } = context
+                    try {
+                        poseStack.translate(0.05, -0.5, -0.5)
+                        poseStack.mulPose(Axis.YP.rotationDegrees(90))
+                        poseStack.mulPose(Axis.ZP.rotationDegrees(-40))
+                    } catch (error) {
+                        console.log(error)
+                    }
+                })
+            })
+            ```
+            """)
+    public BaseLivingEntityBuilder<T> addRenderItemLayer(Function<LivingEntity, String> handPartName, Consumer<ItemModelJSBuilder<T>> consumer) {
+        var b = new ItemModelJSBuilder<>();
+        consumer.accept((ItemModelJSBuilder<T>) b);
+        addRenderItemLayer = handPartName;
+        this.itemModelJSBuilder = (ItemModelJSBuilder<T>) b;
+        return this;
+    }
+
+    @Info(value = """
+            Sets a function to determine whether the entity can ride another entity.
+            
+            @param canRide Predicate accepting a {@link ContextUtils.PassengerVehicleContext} parameter,
+                             defining the conditions under which the entity should ride
+            
+            Example usage:
+            ```javascript
+            entityBuilder.canRide(context => {
+                return true;
+            });
+            ```
+            """)
+    public BaseLivingEntityBuilder<T> canRide(Predicate<ContextUtils.PassengerVehicleContext> func) {
+        canRide = func;
+        return this;
+    }
+
+    @Info(value = """
+            @param applyRotations A consumer for applying additional rotations or transforms to the entity model.
+            
+                Example usage:
+                ```javascript
+                entityBuilder.applyRotations(context => {
+                    const { entity, poseStack, ageInTicks, rotationYaw, partialTick } = context
+                    // apply your transforms here
+                });
+                ```
+            """)
+    public BaseLivingEntityBuilder<T> applyRotations(Consumer<ContextUtils.ApplyRotationsContext<T>> builderConsumer) {
+        this.applyRotations = builderConsumer;
+        return this;
+    }
+
+    @Info(value = """
+            A Consumer determining logic for the final render.
+            
+            Example usage:
+            ```javascript
+            entityBuilder.renderFinal(context => {
+                const {
+                    poseStack,
+                    entity,
+                    model,
+                    bufferSource,
+                    buffer,
+                    partialTick,
+                    packedLight,
+                    packedOverlay,
+                    red,
+                    green,
+                    blue,
+                    alpha
+                } = context
+                if (entity.isBaby()) {
+                    poseStack.scale(0.5, 0.5, 0.5)
+                }
+            })
+            ```
+            """)
+    public BaseLivingEntityBuilder<T> renderFinal(Consumer<ContextUtils.FinalRenderContext<T>> renderFinal) {
+        this.renderFinal = renderFinal;
+        return this;
+    }
+
+
+    @Info(value = """
+            Sets a function to determine whether the entity should render at a squared distance.
+            
+            @param shouldRenderAtSqrDistance Function accepting a {@link ContextUtils.EntitySqrDistanceContext} parameter,
+                             defining the conditions under which the entity should render.
+            
+            Example usage:
+            ```javascript
+            entityBuilder.shouldRenderAtSqrDistance(context => {
+                // Custom logic to determine whether the entity should render
+                // Access information about the distance using the provided context.
+                return true;
+            });
+            ```
+            """)
+    public BaseLivingEntityBuilder<T> shouldRenderAtSqrDistance(Predicate<ContextUtils.EntitySqrDistanceContext> func) {
+        shouldRenderAtSqrDistance = func;
+        return this;
     }
 
     @Info(value = """
@@ -1415,7 +1555,6 @@ public abstract class BaseLivingEntityBuilder<T extends LivingEntity & IAnimatab
         return this;
     }
 
-
     @Info(value = """
             Sets a predicate function to determine whether the entity can attack another entity.
             The provided Predicate accepts a {@link ContextUtils.LivingEntityContext} parameter,
@@ -1434,7 +1573,6 @@ public abstract class BaseLivingEntityBuilder<T extends LivingEntity & IAnimatab
         this.canAttack = customCanAttack;
         return this;
     }
-
 
     @Info(value = """
             Sets a predicate function to determine whether the entity can be affected by an effect.

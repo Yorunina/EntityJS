@@ -94,6 +94,21 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
         isPushable = false;
     }
 
+    public transient Function<T, net.minecraft.client.renderer.RenderType> renderTypeFunction;
+
+    @Info(value = """
+            Sets the render type for the entity via a function.
+            
+            Example usage:
+            ```javascript
+            entityBuilder.renderType(entity => RenderType.entityCutoutNoCull("kubejs:path/to/texture", outlineEntityBoolean));
+            ```
+            """)
+    public BaseNonAnimatableEntityBuilder<T> renderType(Function<T, net.minecraft.client.renderer.RenderType> type) {
+        renderTypeFunction = type;
+        return this;
+    }
+
     @Info(value = """
             Determines if the entity's hitbox collides with other entities the same as a solic block.
             
@@ -179,7 +194,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             The provided Function accepts a parameter of type T (the entity),
             allowing changing the model based on information about the entity.
             The default behavior returns <namespace>:geo/entity/<path>.geo.json.
-                        
+
             Example usage:
             ```javascript
             entityBuilder.modelResource(entity => {
@@ -210,7 +225,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             The provided Function accepts a parameter of type T (the entity),
             allowing changing the texture based on information about the entity.
             The default behavior returns <namespace>:textures/entity/<path>.png.
-                        
+
             Example usage:
             ```javascript
             entityBuilder.textureResource(entity => {
@@ -241,7 +256,7 @@ public abstract class BaseNonAnimatableEntityBuilder<T extends Entity> extends B
             The provided Function accepts a parameter of type T (the entity),
             allowing changing the animations based on information about the entity.
             The default behavior returns <namespace>:animations/<path>.animation.json.
-                        
+
             Example usage:
             ```javascript
             entityBuilder.animationResource(entity => {

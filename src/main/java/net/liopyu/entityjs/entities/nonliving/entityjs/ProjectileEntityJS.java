@@ -209,7 +209,7 @@ public class ProjectileEntityJS extends ThrowableItemProjectile implements IProj
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        if (builder != null && builder.shouldRenderAtSqrDistance != null) {
+        if (builder.shouldRenderAtSqrDistance != null) {
             final ContextUtils.EntitySqrDistanceContext context = new ContextUtils.EntitySqrDistanceContext(distance, this);
             Object obj = builder.shouldRenderAtSqrDistance.test(context);
             if (obj instanceof Boolean b) return b;

@@ -293,7 +293,6 @@ public class EyeOfEnderEntityJS extends EyeOfEnder implements IProjectileEntityJ
         return super.shouldRenderAtSqrDistance(distance);
     }
 
-
     @Override
     public boolean isAttackable() {
         return builder.isAttackable;
