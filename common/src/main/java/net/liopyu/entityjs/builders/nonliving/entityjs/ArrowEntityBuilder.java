@@ -37,6 +37,7 @@ public abstract class ArrowEntityBuilder<T extends AbstractArrow & IArrowEntityJ
     public transient Float setWaterInertia;
     public transient Consumer<ContextUtils.CollidingProjectileEntityContext> onEntityCollision;
     public boolean canShootFromDispenser = true;
+    public transient boolean fullBright = false;
 
     public ArrowEntityBuilder(ResourceLocation i) {
         super(i);
@@ -101,6 +102,12 @@ public abstract class ArrowEntityBuilder<T extends AbstractArrow & IArrowEntityJ
                 return entity.getArrowBuilder().newID("textures/entity/projectiles/", ".png");
             }
         };
+        return this;
+    }
+
+    @Info("Sets whether the arrow renderer should use full block light.")
+    public ArrowEntityBuilder<T> fullBright(boolean value) {
+        this.fullBright = value;
         return this;
     }
 

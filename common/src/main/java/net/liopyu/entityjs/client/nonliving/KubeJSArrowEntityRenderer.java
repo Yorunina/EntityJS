@@ -10,6 +10,7 @@ import net.liopyu.entityjs.common.util.EntityJSHelperClass;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 
@@ -35,6 +36,11 @@ public class KubeJSArrowEntityRenderer<T extends AbstractArrow & IArrowEntityJS>
     @Override
     public ResourceLocation getTextureLocation(T entity) {
         return (ResourceLocation) builder.textureLocation.apply(entity);
+    }
+
+    @Override
+    protected int getBlockLightLevel(T entity, BlockPos pos) {
+        return builder.fullBright ? 15 : super.getBlockLightLevel(entity, pos);
     }
 }
 

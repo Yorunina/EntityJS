@@ -24,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -79,8 +80,28 @@ public class ArrowEntityJS extends AbstractArrow implements IArrowEntityJS {
     }
 
     @Override
+    public void copyArrowStateFrom(AbstractArrow source) {
+        if (source == null) return;
+        this.setOwner(source.getOwner());
+        this.copyPosition(source);
+        this.setDeltaMovement(source.getDeltaMovement());
+        this.setYRot(source.getYRot());
+        this.setXRot(source.getXRot());
+        super.setBaseDamage(source.getBaseDamage());
+        this.setCritArrow(source.isCritArrow());
+        this.setPierceLevel(source.getPierceLevel());
+        this.setSecondsOnFire(source.getRemainingFireTicks());
+        this.pickup = source.pickup;
+    }
+
+    @Override
     public ItemStack getPickupItem() {
-        return pickUpStack != ItemStack.EMPTY ? pickUpStack : ForgeRegistries.ITEMS.getValue(builder.item.id).getDefaultInstance();
+        if (pickUpStack != ItemStack.EMPTY) return pickUpStack;
+        if (builder.item != null) {
+            var item = ForgeRegistries.ITEMS.getValue(builder.item.id);
+            if (item != null) return item.getDefaultInstance();
+        }
+        return Items.ARROW.getDefaultInstance();
     }
 
     public String entityName() {

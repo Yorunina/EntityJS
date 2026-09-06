@@ -15,6 +15,7 @@ import net.liopyu.entityjs.builders.nonliving.vanilla.EyeOfEnderEntityBuilder;
 import net.liopyu.entityjs.entities.living.entityjs.IAnimatableJS;
 import net.liopyu.entityjs.entities.living.entityjs.IAnimatableJSCustom;
 import net.liopyu.entityjs.entities.nonliving.entityjs.IAnimatableJSNL;
+import net.liopyu.entityjs.entities.nonliving.entityjs.IArrowEntityJS;
 import net.liopyu.entityjs.entities.nonliving.entityjs.IProjectileEntityJS;
 import net.liopyu.entityjs.util.ai.JumpControlJS;
 import net.liopyu.entityjs.util.ai.LookControlJS;
@@ -25,6 +26,9 @@ import net.liopyu.entityjs.common.util.overrides.OverrideUtils;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.navigation.*;
 import net.minecraft.world.level.Level;
 
@@ -73,6 +77,38 @@ public interface EntityJSUtils {
             if (builder.get() == type) return (T) builder;
         }
         return null;
+    }
+
+    @Info("Creates an EntityJS arrow from an existing arrow and copies its projectile state.")
+    static AbstractArrow createArrowFrom(AbstractArrow source, String entityTypeId) {
+        if (source == null) {
+            throw new IllegalArgumentException("Cannot create an EntityJS arrow from a null source projectile");
+        }
+        ResourceLocation id = ResourceLocation.tryParse(entityTypeId);
+        if (id == null) {
+            throw new IllegalArgumentException("Invalid EntityJS arrow type id: " + entityTypeId);
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
+        if (type == null) {
+            throw new IllegalStateException("EntityJS arrow type is not registered: " + id);
+        }
+        Entity created = type.create(source.level());
+        if (!(created instanceof AbstractArrow arrow)) {
+            throw new IllegalStateException("Entity type " + id + " is not an AbstractArrow");
+        }
+        if (arrow instanceof IArrowEntityJS entityJsArrow) {
+            entityJsArrow.copyArrowStateFrom(source);
+        } else {
+            arrow.setOwner(source.getOwner());
+            arrow.copyPosition(source);
+            arrow.setDeltaMovement(source.getDeltaMovement());
+            arrow.setYRot(source.getYRot());
+            arrow.setXRot(source.getXRot());
+            arrow.setCritArrow(source.isCritArrow());
+            arrow.setPierceLevel(source.getPierceLevel());
+            arrow.setSecondsOnFire(source.getRemainingFireTicks());
+        }
+        return arrow;
     }
 
     @Info("Creates a custom Jump Control builder and returns it.")
