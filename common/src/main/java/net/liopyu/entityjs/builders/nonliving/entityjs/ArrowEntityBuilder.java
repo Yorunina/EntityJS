@@ -37,6 +37,7 @@ public abstract class ArrowEntityBuilder<T extends AbstractArrow & IArrowEntityJ
     public transient Float setWaterInertia;
     public transient Consumer<ContextUtils.CollidingProjectileEntityContext> onEntityCollision;
     public boolean canShootFromDispenser = true;
+    public boolean canPassThroughBlocks;
     public transient boolean fullBright = false;
 
     public ArrowEntityBuilder(ResourceLocation i) {
@@ -50,6 +51,12 @@ public abstract class ArrowEntityBuilder<T extends AbstractArrow & IArrowEntityJ
     @Info(value = "Sets whether or not the projectile can be shot from dispenser blocks, if noItem is set to true this will not register DispenserBehavior.")
     public ArrowEntityBuilder<T> setCanShootFromDispenser(boolean canShootFromDispenser) {
         this.canShootFromDispenser = canShootFromDispenser;
+        return this;
+    }
+
+    @Info("Allows the arrow to fly through blocks while still hitting entities.")
+    public ArrowEntityBuilder<T> canPassThroughBlocks(boolean canPassThroughBlocks) {
+        this.canPassThroughBlocks = canPassThroughBlocks;
         return this;
     }
 

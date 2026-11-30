@@ -8,6 +8,7 @@ import net.liopyu.entityjs.entities.nonliving.entityjs.IArrowEntityJS;
 import net.liopyu.entityjs.util.ContextUtils;
 import net.liopyu.entityjs.common.util.EntityJSHelperClass;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -31,6 +32,20 @@ public class KubeJSArrowEntityRenderer<T extends AbstractArrow & IArrowEntityJS>
             EntityJSHelperClass.consumerCallback(builder.render, context, "[EntityJS]: Error in " + pEntity.getType() + "builder for field: render.");
         }
         super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);
+    }
+
+    @SuppressWarnings("unchecked")
+    public RenderType resolveArrowRenderType(AbstractArrow arrow, ResourceLocation texture) {
+        RenderType defaultType = RenderType.entityCutout(texture);
+        if (builder.renderTypeFunction != null) {
+            try {
+                RenderType type = EntityJSHelperClass.convertToRenderType(builder.renderTypeFunction.apply((T) arrow), defaultType);
+                if (type != null) return type;
+            } catch (RuntimeException e) {
+                EntityJSHelperClass.logErrorMessageOnceCatchable("[EntityJS]: Error in " + arrow.getType() + " builder for field: renderType.", e);
+            }
+        }
+        return defaultType;
     }
 
     @Override
