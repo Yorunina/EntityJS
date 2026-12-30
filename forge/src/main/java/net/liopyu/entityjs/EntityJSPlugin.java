@@ -81,5 +81,6 @@ public class EntityJSPlugin extends KubeJSPlugin {
     @Override
     public void registerEvents() {
         EventHandlers.EntityJSEvents.register();
+        net.liopyu.entityjs.actions.ActionGoal.register();
     }
 }

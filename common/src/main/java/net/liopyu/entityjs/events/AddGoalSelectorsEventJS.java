@@ -41,6 +41,11 @@ public class AddGoalSelectorsEventJS<T extends Mob> extends GoalEventJS<T> {
         super(mob, selector);
     }
 
+    @Info(value = "Runs the named server-side action rotation with MOVE and LOOK control.")
+    public void actionGoal(int priority, String rotation) {
+        selector.addGoal(priority, new net.liopyu.entityjs.actions.ActionGoal(mob, rotation));
+    }
+
     @Info(value = """
             Remove a goal from the entity via class reference.
                         
