@@ -1,6 +1,13 @@
 package net.liopyu.entityjs.entities.living.entityjs;
 
 import com.mojang.serialization.Dynamic;
+import net.liopyu.entityjs.actions.ActionController;
+import net.liopyu.entityjs.actions.ClientActionsEventJS;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import dev.latvian.mods.kubejs.typings.Info;
 import dev.latvian.mods.kubejs.util.UtilsJS;
 import net.liopyu.entityjs.builders.living.BaseLivingEntityBuilder;
@@ -30,6 +37,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -62,6 +70,69 @@ import java.util.Objects;
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 public class MobEntityJS extends PathfinderMob implements IAnimatableJS, RangedAttackMob {
+
+    private static final EntityDataAccessor<CompoundTag> ACTION = SynchedEntityData.defineId(MobEntityJS.class, EntityDataSerializers.COMPOUND_TAG);
+    private ClientActionsEventJS.Playback playback;
+    private MobBossBar bossBar;
+
+    private MobBossBar getOrCreateBossBar() {
+        if (bossBar == null) bossBar = new MobBossBar(this);
+        return bossBar;
+    }
+
+    public void showBossBar(String styleId) {
+        if (!level().isClientSide && !dead && isAlive()) getOrCreateBossBar().show(styleId);
+    }
+
+    public void hideBossBar() {
+        if (bossBar != null) bossBar.hide();
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        getOrCreateBossBar().startTracking(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        if (bossBar != null) bossBar.stopTracking(player);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        hideBossBar();
+        bossBar = null;
+        super.remove(reason);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        getEntityData().define(ACTION, new CompoundTag());
+    }
+
+    public CompoundTag getActionState() { return getEntityData().get(ACTION).copy(); }
+    public String getActionClip() { return getEntityData().get(ACTION).getString("clip"); }
+    public int getActionSequence() { return getEntityData().get(ACTION).getInt("sequence"); }
+    public int getActionClipTick() {
+        var state = getEntityData().get(ACTION);
+        if (!state.contains("action") || state.contains("stop")) return -1;
+        long elapsed = level().getGameTime() - state.getLong("clipStart");
+        if (state.contains("hits")) elapsed = Math.max(elapsed, state.getInt("contact") - (state.getLong("clipStart") - state.getLong("start")));
+        return (int) Math.max(0, Math.min(elapsed, state.getInt("duration")));
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        IAnimatableJS.super.registerControllers(controllers);
+        if (builder.actionPrefix != null) controllers.add(new ActionController(this, builder.actionPrefix));
+    }
+
+    public void setActionState(CompoundTag state) {
+        if (!level().isClientSide) getEntityData().set(ACTION, state.copy());
+    }
 
     private final MobEntityJSBuilder builder;
     private final AnimatableInstanceCache animationFactory;
@@ -578,6 +649,11 @@ public class MobEntityJS extends PathfinderMob implements IAnimatableJS, RangedA
     @Override
     public void tick() {
         LivingEntityOverrides.tick(this, builder, super::tick);
+        if (bossBar != null) bossBar.tick();
+        if (level().isClientSide && getActionSequence() != 0) {
+            if (playback == null) playback = new ClientActionsEventJS.Playback();
+            playback.tick(this, getEntityData().get(ACTION));
+        }
     }
 
     @Override
@@ -673,6 +749,7 @@ public class MobEntityJS extends PathfinderMob implements IAnimatableJS, RangedA
     @Override
     public void die(@NotNull DamageSource damageSource) {
         super.die(damageSource);
+        if (dead || !isAlive()) hideBossBar();
         if (builder.onDeath != null) {
             final ContextUtils.DeathContext context = new ContextUtils.DeathContext(this, damageSource);
             EntityJSHelperClass.consumerCallback(builder.onDeath, context, "[EntityJS]: Error in " + entityName() + "builder for field: onDeath.");
@@ -1384,6 +1461,7 @@ public class MobEntityJS extends PathfinderMob implements IAnimatableJS, RangedA
 
     @Override
     public void onClientRemoval() {
+        if (playback != null) playback.remove();
         LivingEntityOverrides.onClientRemoval(this, builder, super::onClientRemoval);
     }
 

@@ -1,5 +1,6 @@
 package net.liopyu.entityjs.actions;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
@@ -18,6 +19,10 @@ public final class ActionContext {
     private final ActionsEventJS.Rotation rotation;
     private final int started;
     private Float yaw;
+    String clip;
+    ActionArea prepared;
+    int hitCount = -1;
+    public final CompoundTag payload = new CompoundTag();
     boolean finished;
     boolean closed;
     boolean cooling;
@@ -37,12 +42,15 @@ public final class ActionContext {
     public double getDistance() { return mob.distanceTo(target); }
     public boolean isCooling() { return cooling; }
     public List<String> getAvailable() { return available; }
+    public int getHitCount() { return hitCount; }
+    public ActionArea.Shape getShape() { return prepared == null ? null : prepared.shape(); }
     public void finish() { finished = true; }
     public ActionArea area() { return new ActionArea(this); }
     public ActionArea attack() { return area(); }
 
     public void play(String clip) {
-        if (rotation.play != null) rotation.play.accept(mob, clip);
+        if (rotation.sync) this.clip = clip;
+        else if (rotation.play != null) rotation.play.accept(mob, clip);
     }
 
     public void lockTarget() {

@@ -28,6 +28,7 @@ public class EventHandlers {
 
     public static final EventGroup EntityJSEvents = EventGroup.of("EntityJSEvents");
     public static final EventHandler actions = EntityJSEvents.server("actions", () -> net.liopyu.entityjs.actions.ActionsEventJS.class);
+    public static final EventHandler clientActions = EntityJSEvents.client("clientActions", () -> net.liopyu.entityjs.actions.ClientActionsEventJS.class);
     // KubeJS 2001 doesn't transform extra IDs in hasListeners(Object). Callers with String type IDs
     // must use hasListeners() and let post(...) transform and filter the targeted listener instead.
 

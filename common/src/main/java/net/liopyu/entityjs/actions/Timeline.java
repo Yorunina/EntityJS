@@ -23,6 +23,12 @@ final class Timeline<T> {
         }
     }
 
+    void cross(int previous, int tick, T context) {
+        for (var slot : slots) {
+            if (previous < slot.start && slot.start <= tick) slot.run.accept(context);
+        }
+    }
+
     void fire(int tick, T context, BooleanSupplier running) {
         for (var slot : slots) {
             if (tick >= slot.start && tick <= slot.end && (tick - slot.start) % slot.interval == 0) {

@@ -10,6 +10,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public class MobEntityJSBuilder extends PathfinderMobBuilder<MobEntityJS> {
 
+    public transient String actionPrefix;
+
+    public MobEntityJSBuilder actionController(String prefix) {
+        actionPrefix = prefix;
+        return this;
+    }
+
     public MobEntityJSBuilder(ResourceLocation i) {
         super(i);
     }

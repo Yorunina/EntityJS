@@ -5,10 +5,12 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 actions = root / 'common/src/main/java/net/liopyu/entityjs/actions'
 fixtures = {
+    'net.minecraft.nbt.CompoundTag': 'public class CompoundTag {}',
     'net.minecraft.world.entity.LivingEntity': """
 public class LivingEntity {
     public boolean alive = true;
-    public double getX() { return 0; }
+    public double x;
+    public double getX() { return x; }
     public double getY() { return 0; }
     public double getZ() { return 0; }
     public boolean isAlive() { return alive; }
@@ -52,7 +54,7 @@ public class Mob extends LivingEntity {
 """,
     'net.liopyu.entityjs.actions.ActionsEventJS': """
 class ActionsEventJS {
-    static class Rotation { java.util.function.BiConsumer<net.minecraft.world.entity.Mob, String> play; }
+    static class Rotation { boolean sync; java.util.function.BiConsumer<net.minecraft.world.entity.Mob, String> play; }
 }
 """,
     'net.liopyu.entityjs.actions.ActionGoal': """
@@ -87,6 +89,17 @@ public class AreaOrder {
         assert attack.execute().hitCount == 0;
     }
     public static void main(String[] args) {
+        var mob = new Mob();
+        var primary = new Player();
+        mob.level().players = List.of(primary);
+        var ctx = new ActionContext(mob, primary, null, new HashMap<>(), "strike");
+        var circle = ctx.area().forward(2).radius(2.5).freeze();
+        var arc = ctx.area().radius(3).angle(90).freeze();
+        mob.x = 12;
+        assert circle.entities().size() == 1 && arc.entities().size() == 1;
+        assert ctx.area().radius(3).entities().isEmpty();
+        primary.x = 2;
+        assert arc.entities().isEmpty() && circle.entities().isEmpty();
         check(false, "none", 2);
         check(true, "none", 2);
         check(true, "finish", 1);

@@ -36,6 +36,7 @@ public final class ActionsEventJS extends EventJS {
             action.timeline.validate(action.duration);
         }
         rotations.forEach((key, rotation) -> {
+            if (rotation.sync && rotation.play != null) throw new IllegalArgumentException("Choose sync or animation: " + key);
             if (rotation.ids.isEmpty()) throw new IllegalArgumentException("Empty rotation: " + key);
             for (String id : rotation.ids) {
                 Action action = actions.get(id);
@@ -49,7 +50,8 @@ public final class ActionsEventJS extends EventJS {
     public static final class Action {
         final String id;
         final Timeline<ActionContext> timeline = new Timeline<>();
-        int duration, cooldown;
+        int duration, cooldown, contact;
+        Function<ActionContext, ActionArea> prepare;
         Predicate<ActionContext> condition;
         Consumer<ActionContext> start;
         BiConsumer<ActionContext, String> stop;
@@ -61,6 +63,13 @@ public final class ActionsEventJS extends EventJS {
         public Action canUse(Predicate<ActionContext> test) { condition = test; return this; }
         public Action onStart(Consumer<ActionContext> callback) { start = callback; return this; }
         public Action onStop(BiConsumer<ActionContext, String> callback) { stop = callback; return this; }
+
+        public Action strikeAt(int tick, Function<ActionContext, ActionArea> factory) {
+            if (prepare != null) throw new IllegalArgumentException("Duplicate telegraph: " + id);
+            contact = tick;
+            prepare = factory;
+            return at(tick, c -> c.hitCount = c.prepared.execute().hitCount);
+        }
 
         public Action at(int tick, Consumer<ActionContext> callback) {
             return between(tick, tick, callback);
@@ -84,10 +93,13 @@ public final class ActionsEventJS extends EventJS {
         final List<Action> actions = new ArrayList<>();
         Consumer<ActionContext> move;
         Function<ActionContext, String> select;
+        boolean sync;
         BiConsumer<Mob, String> play;
         BiConsumer<ActionContext, String> stop;
 
         private Rotation() {}
+
+        public Rotation sync() { sync = true; return this; }
 
         public Rotation add(String id) { ids.add(id); return this; }
         public Rotation select(Function<ActionContext, String> callback) { select = callback; return this; }

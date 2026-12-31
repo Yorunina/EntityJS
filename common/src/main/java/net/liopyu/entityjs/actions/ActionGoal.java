@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.latvian.mods.kubejs.script.ScriptType;
+import net.liopyu.entityjs.entities.living.entityjs.MobEntityJS;
 import net.liopyu.entityjs.util.EventHandlers;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -28,6 +29,7 @@ public final class ActionGoal extends Goal {
     private final Mob mob;
     private final String key;
     private ActionContext session, cast;
+    private ActionSync sync;
     private ActionsEventJS.Rotation rotation;
     private ActionsEventJS.Action current;
     private int cursor, ready, lastTick = -1;
@@ -82,7 +84,10 @@ public final class ActionGoal extends Goal {
     public boolean requiresUpdateEveryTick() { return true; }
 
     @Override
-    public boolean canUse() { return definitions.containsKey(key) && interruption(mob, null) == null; }
+    public boolean canUse() {
+        var definition = definitions.get(key);
+        return definition != null && (!definition.sync || mob instanceof MobEntityJS) && interruption(mob, null) == null;
+    }
 
     @Override
     public boolean canContinueToUse() { return canUse() && (session == null || session.target == mob.getTarget()); }
@@ -106,7 +111,12 @@ public final class ActionGoal extends Goal {
         cast = null;
         if (previous == null) return;
         context.closed = true;
-        if (previous.stop != null) previous.stop.accept(context, reason);
+        context.clip = null;
+        try {
+            if (previous.stop != null) previous.stop.accept(context, reason);
+        } finally {
+            if (sync != null) sync.stop(reason, context.clip);
+        }
     }
 
     private void close(String reason) {
@@ -122,6 +132,8 @@ public final class ActionGoal extends Goal {
         } catch (RuntimeException e) {
             LOGGER.error("Could not stop {} on {}", key, mob.getUUID(), e);
         } finally {
+            if (sync != null) sync.stop(reason, null);
+            sync = null;
             session = null;
             rotation = null;
         }
@@ -136,6 +148,7 @@ public final class ActionGoal extends Goal {
             if (!canUse()) return;
             if (session == null) {
                 rotation = definitions.get(key);
+                if (rotation.sync && mob instanceof MobEntityJS entity) sync = new ActionSync(entity);
                 session = new ActionContext(mob, mob.getTarget(), rotation, new HashMap<>(), null);
                 cursor = ready = 0;
                 ACTIVE.add(this);
@@ -145,6 +158,7 @@ public final class ActionGoal extends Goal {
             } else {
                 cast.face();
                 current.timeline.fire(cast.getTick(), cast, cast::running);
+                if (sync != null && cast != null) sync.update(cast);
             }
             check();
             if (cast != null && (cast.finished || cast.getTick() >= current.duration)) {
@@ -177,11 +191,16 @@ public final class ActionGoal extends Goal {
                         current = action;
                         cast = new ActionContext(mob, session.target, rotation, session.memory, action.id);
                         if (action.start != null) action.start.accept(cast);
+                        if (cast != null && cast.running()) {
+                            if (action.prepare != null) cast.prepared = action.prepare.apply(cast).freeze();
+                            if (sync != null) sync.start(cast, action);
+                        }
                         return;
                     }
                 }
             }
         }
         if (rotation.move != null) rotation.move.accept(session);
+        if (sync != null) sync.update(session);
     }
 }
